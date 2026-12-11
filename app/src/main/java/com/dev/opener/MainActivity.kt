@@ -82,7 +82,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun runShizukuCmd(cmd: String) {
         try {
-            val proc = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+            val method = Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java
+            ).apply { isAccessible = true }
+            val proc = method.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
             proc.waitFor()
         } catch (e: Throwable) {
             Toast.makeText(this, "Erro Shizuku: ${e.message}", Toast.LENGTH_LONG).show()
